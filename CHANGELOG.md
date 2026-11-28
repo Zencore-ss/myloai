@@ -1,5 +1,26 @@
 ## [Unreleased]
 
+## [3.0.0]
+
+### Breaking Changes
+
+- establish src/myloai package layout and repair migration breakage (7fe10f27)
+
+### Fixes
+
+- complete MyLoAI namespace and packaging cleanup (52857542)
+
+### Documentation
+
+- remove obsolete source launcher references (c33eb72d)
+
+### Maintenance
+
+- added the missing .github directory from the legacy repo (e8cda7a9)
+- housekeeping (70852eb9)
+- house keeping, version bump (c3a30a86)
+
+
 ### Changed
 - Broke the former `locallama_gui` Python namespace and established the conventional `src/myloai/` source-package layout.
 - Updated the application, tests, console entry point, PyInstaller specification, Linux launchers, and packaging metadata to use the `myloai` Python namespace and active `GR00T-User-706/myloai` repository.
