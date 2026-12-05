@@ -1,60 +1,83 @@
-# Launching MyLoAI Control Center
+# Installing and Launching MyLoAI Control Center
 
-MyLoAI Control Center is the end-user product name. The repository and Python
-module namespace remain `myloai` / `myloai` for compatibility.
+**MyLoAI Control Center** is the end-user product name. The active Python package and import namespace are `myloai`; the installed command is `myloai`. The former `locallama_gui` namespace and `locallama-gui` command are not current interfaces.
 
-## Native installers
+## Install for end users
 
-Production releases provide native installation media for supported platforms:
+Use a native artifact from [MyLoAI Control Center GitHub Releases](https://github.com/Zencore-ss/myloai/releases) when an artifact for your platform is published.
 
-- Windows: MyLoAI Control Center `.exe` installer
-- macOS: MyLoAI Control Center `.dmg`
-- Linux: AppImage and amd64 Debian `.deb`
-- Arch Linux: `PKGBUILD` source package recipe
+| Platform | Artifact |
+|---|---|
+| Windows | Bundled MyLoAI Control Center `.exe` installer |
+| macOS | Bundled `.dmg` application |
+| Debian/Ubuntu Linux | amd64 `.deb` package |
+| Portable Linux | AppImage |
+| Arch Linux | `PKGBUILD` package recipe |
 
-Debian, AppImage, Windows, and macOS production artifacts bundle the application runtime and do not require Python, pip, Git, or PyInstaller at runtime. The Arch `PKGBUILD` is a native Arch Python package recipe and intentionally uses system Python/runtime dependencies.
+The Windows, macOS, Debian, and AppImage artifacts bundle the application runtime. They do not require a separate Python installation, pip, Git, or PyInstaller at runtime. The Arch package recipe uses system Python and its package dependencies.
+
+Install and start an LLM backend separately. For the default local Ollama profile, MyLoAI expects the service at:
+
+```text
+http://localhost:11434
+```
+
+MyLoAI does not bundle model weights. Use the first-run wizard or **Models → Browse & Pull Models...** to obtain a model from the configured backend.
 
 ## Production launch methods
 
-- Canonical Linux command: `myloai`
-- Debian installed executable: `/opt/myloai/MyLoAI_Control_Center`
+- Linux package command: `myloai`
+- Debian bundled executable: `/opt/myloai/MyLoAI_Control_Center`
 - AppImage entry point: `AppRun`
-- Filesystem-safe executable identity: `MyLoAI_Control_Center`
-- Compatibility Python command: `myloai`
+- Bundled executable identity: `MyLoAI_Control_Center`
 
-The production Linux desktop entry uses `Exec=myloai`. Native package launch
-paths do not invoke the repository source-tree launcher.
+Use the desktop application entry installed by the native package when available. These production launch methods do not depend on the repository's development launcher scripts.
 
-## Source/development launch methods
+## Source/development launch
 
-These methods are for repository development only:
+The source workflow is for developers. It requires Python 3.11 or newer and an installed editable package.
 
-- `python -m myloai`
-- `./python -m myloai`
-- `./scripts/install-launcher`
-- `./scripts/install-desktop-entry`
+From a checkout of the active repository:
 
-The source-tree launcher and its installation helpers are not part of the
-native production runtime path.
+```bash
+git clone https://github.com/Zencore-ss/myloai.git
+cd myloai
 
-## Development launcher dry runs
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+
+python -m myloai
+```
+
+The editable installation makes the `src/myloai` package importable in the development environment. The installed console entry point is also available:
+
+```bash
+myloai
+```
+
+On Windows PowerShell, activate the virtual environment with:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Then install with `python -m pip install -e ".[dev]"` and launch with `python -m myloai` or `myloai`.
+
+## Development launcher helpers
+
+The repository also contains development-only launcher and desktop-entry helpers:
 
 ```bash
 ./scripts/install-launcher --dry-run
-```
-The desktop entry references the scalable application icon:
-
-```text
-packaging/linux/icons/com.github.gr00t-user-706.myloai.svg
-```
-
-The desktop installer must install that icon into an XDG icon-theme location before refreshing the desktop database so the entry resolves its `Icon=` name correctly.
-
-Dry run:
-
-```bash
 ./scripts/install-desktop-entry --dry-run
 ```
 
-Production users should install the generated native artifact instead of using
-these source-tree helpers.
+These commands preview the development helper behavior. They are not required for native production installations and do not replace the editable Python installation described above.
+
+## Documentation opened from the application
+
+- **Help → Documentation** opens the bundled end-user manual.
+- **Plugins → Developer Mode** opens the bundled Plugin SDK documentation.
+
+For production build prerequisites and platform-specific build commands, see [Building MyLoAI](BUILDING.md).
