@@ -1,12 +1,32 @@
+"""Embedded PGP signature support for MyLoAI plugins.
+
+PGPy 0.6.0 imports the stdlib ``imghdr`` module, which was removed in Python 3.13
+(PEP 594). PGPy only calls ``imghdr.what`` when detecting user-id photo types, which
+MyLoAI never uses, so a minimal stand-in module is registered below when the real one
+is unavailable. Without it, ``import pgpy`` fails on Python 3.13+ and takes the whole
+application down at import time.
+"""
+
 from __future__ import annotations
 
 import ast
+import importlib.util
 import logging
 import sys
+import types
 import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+
+try:
+    _has_imghdr = importlib.util.find_spec("imghdr") is not None
+except ModuleNotFoundError:
+    _has_imghdr = False
+if not _has_imghdr:
+    _imghdr_shim = types.ModuleType("imghdr")
+    _imghdr_shim.what = lambda file, h=None: None
+    sys.modules["imghdr"] = _imghdr_shim
 
 from pgpy import PGPKey, PGPSignature
 from pgpy.constants import HashAlgorithm
