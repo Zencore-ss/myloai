@@ -120,6 +120,8 @@ Backend availability, authentication, model availability, desktop environment, a
 | Plugins | Remove | implemented | Disables/untrusts, clears persisted state, and removes the plugin file. | `PluginManager` |
 | Plugins | Plugin context | implemented | Provides tool, command, chat-interceptor, memory-provider and UI-panel registration points; registrations are tracked per plugin and removed on disable/reload. | `PluginContext` |
 | Plugins | Startup isolation | implemented | Invalid or failing enabled plugins are skipped instead of preventing application startup. | `PluginManager.load_enabled()` |
+| Plugins | Signature verification | implemented | Embedded `_PGP_SIGNATURE` blocks are verified against the trusted keyring (bundled `src/myloai/plugins/keys/` plus user `<data dir>/keys/*.asc`); plugins with `requires_signature: true` must verify, and any invalid signature blocks install/enable. Status is shown in the Plugin Manager Signature column. | `core/plugin_signing.py`, `PluginManager.check_signature` |
+| Plugins | Signing tool | implemented | `scripts/sign_plugin.py` signs a plugin file with a private key (never written by the tool) and can generate keypairs. | `scripts/sign_plugin.py` |
 
 ## 9. Parameters
 
@@ -161,6 +163,7 @@ Backend availability, authentication, model availability, desktop environment, a
 | Security | API-key persistence | implemented | API keys are excluded from `config.json` and stored through keyring. | `CredentialStore`, `AppConfig` |
 | Security | Config permissions | implemented | Config file attempts to use mode `0600` on supported platforms. | `AppConfig.save()` |
 | Security | Plugin discovery boundary | implemented | Static AST inspection separates discovery from executable plugin import. | `PluginManager` |
+| Security | Plugin PGP trust layer | implemented | Optional embedded PGP signatures prove plugin origin against a bundled + user trusted keyring; required for `requires_signature` plugins, enforced at install and enable. Trust remains ID-based otherwise. | `core/plugin_signing.py`, `PluginManager` |
 
 ## 13. Desktop integration
 
