@@ -1,5 +1,5 @@
 pkgname=myloai
-pkgver=3.0.0
+pkgver=3.1.0
 pkgrel=2
 pkgdesc='MyLoAI Control Center'
 arch=('x86_64')

@@ -10,7 +10,7 @@ source = { type = "toml", file = "pyproject.toml", key = "project.version" }
 
 [git]
 tag_prefix = "v"
-baseline = "bb9364338539c1101d67f9ae3b301dc369960ca9"
+baseline = "78c56bb244b76798d68b73f96a347640b981c0a1"
 require_clean = true
 unknown_commit = "ignore"
 merge_commits = "ignore"

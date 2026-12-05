@@ -1,5 +1,61 @@
 ## [Unreleased]
 
+## [3.1.0]
+
+### Features
+
+- add plugin signing script (af32355d)
+- show signature status in Plugin Manager (f705e654)
+- add keys_dir to AppPaths (054ab2f2)
+- enforce plugin signatures in PluginManager (b9a2c9d0)
+- add PGP plugin signature verification core (6a441309)
+- add tool-calling example plugin (8a90ae15)
+- MCP support, skills + skills builder, real menus, framework-agnostic core (2.2.0) (f72de862)
+- finish plugin SDK and wire agents into chat (4d44ba27)
+
+### Fixes
+
+- shim removed stdlib imghdr so pgpy imports on Python 3.13 (6210c7c8)
+- retry hdiutil create in macOS DMG build (986fb8d0)
+- correct PyInstaller spec ROOT_DIR; install project in Linux packaging job (d216dfa8)
+- updated stale documentstion to matxh reality (8fe63955)
+- align controller tests with port-based design; install wheel before packaging validation (2eccd9cb)
+
+### Documentation
+
+- changelog entry for Python 3.13 imghdr fix (24702397)
+- changelog entry for keyring packaging (aa422f28)
+- note keyring ships in all build formats (c3dc250d)
+- changelog entries for plugin tools and signing (fca9c72f)
+- record plugin signature verification feature (abb74e34)
+- document plugin PGP signature layer (8e1cd9c2)
+- document bundled signing keys directory (4dfc3e18)
+- correct settings navigation, menu labels, and diagnostics in USER_MANUAL.md (2d992df7)
+- correct Plugin Manager workflow, memory providers, and limitations in PLUGIN_SDK.md (4ba255b3)
+- fix Plugin SDK navigation and remove orphaned block in LAUNCHING.md (98df48dd)
+- correct README repository, agent-profile, and diagnostics references (262c25a8)
+- document one-commit-per-file and conventional commit rules in AGENTS.md (d8e3ecc6)
+- AGENTS.md reflects the SemVer Forge workflow; revert local version edits (8cdddb1a)
+
+### Maintenance
+
+- regression-test signing with stdlib imghdr absent (61749400)
+- assert bundled keys dir resolves in source checkout (b2dde5a0)
+- make bundled keys dir a package (9d975cea)
+- ship plugin keys dir as package data in wheels (3573010a)
+- bundle plugin signing keys in PyInstaller datas (07c95f1d)
+- include keys_dir in fake paths (ef852763)
+- include keys_dir in fake paths (b3d87496)
+- include keys_dir in fake paths (0ffb61a6)
+- include keys_dir in fake paths (27071553)
+- include keys_dir in fake plugin config (64003609)
+- cover plugin signature verification (aec9d13a)
+- add PGPy to requirements (6263078b)
+- add PGPy dependency (3b81c647)
+- cover tool-calling example plugin (3aa9b540)
+- purge all legacy locallama references and repair legacy CI workflows (68c09499)
+
+
 ### Added
 - **MCP (Model Context Protocol) support**: manage stdio MCP servers (MCP > MCP Servers...), auto-start enabled servers, discover their tools, and let chats use them — tools are sent in chat payloads and tool calls are executed through a tool registry in a bounded loop (`core/mcp.py`, `core/tools.py`).
 - **Skills**: skills are `SKILL.md` bundles managed in Skills > Skills Builder... and applied to a chat as its system prompt from the Skills menu or Skills dock (`SkillManager`).
