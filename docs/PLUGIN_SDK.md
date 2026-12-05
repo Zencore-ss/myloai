@@ -86,7 +86,7 @@ _PGP_SIGNATURE = """-----BEGIN PGP SIGNATURE-----
 
 The signed payload is the plugin source with that statement removed (trailing newlines normalized). MyLoAI verifies the detached signature against a trusted keyring built from:
 
-- the bundled vendor keyring at `src/myloai/plugins/keys/*.asc`, and
+- the bundled vendor keyring at `src/myloai/plugins/keys/*.asc` (shipped inside every packaged build via the PyInstaller datas and inside pip-installed wheels via setuptools package-data), and
 - user-imported public keys at `<data dir>/keys/*.asc`.
 
 Enforcement rules, checked during discovery, **Plugins → Install**, and enable:
