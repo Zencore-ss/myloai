@@ -18,6 +18,7 @@ def make_paths(tmp_path: Path) -> AppPaths:
         skills_dir=base / "data" / "skills",
         modelfiles_dir=base / "data" / "modelfiles",
         plugins_dir=base / "data" / "plugins",
+        keys_dir=base / "data" / "keys",
     )
 
 

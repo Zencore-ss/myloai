@@ -70,6 +70,7 @@ class AppPaths:
     skills_dir: Path
     modelfiles_dir: Path
     plugins_dir: Path
+    keys_dir: Path
 
     @classmethod
     def create(cls) -> AppPaths:
@@ -86,6 +87,7 @@ class AppPaths:
             skills_dir=data_dir / "skills",
             modelfiles_dir=data_dir / "modelfiles",
             plugins_dir=data_dir / "plugins",
+            keys_dir=data_dir / "keys",
         )
         for path in asdict(paths).values():
             Path(path).mkdir(parents=True, exist_ok=True)

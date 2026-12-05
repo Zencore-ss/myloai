@@ -444,8 +444,10 @@ class PluginManagerDialog(QDialog):
         self.setWindowTitle("Plugin Manager")
         self.resize(760, 480)
         self.manager = manager
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Enabled", "Trusted", "ID", "Name", "Version", "Path/Error"])
+        self.table = QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(
+            ["Enabled", "Trusted", "ID", "Name", "Version", "Signature", "Path/Error"]
+        )
         reload_btn = QPushButton("Reload Plugins")
         reload_btn.clicked.connect(self.reload_plugins)
         save_btn = QPushButton("Apply Enable/Trust")
@@ -478,6 +480,15 @@ class PluginManagerDialog(QDialog):
                 "true" if p.get("id", "") in self.manager.config.trusted_plugins else "false"
             )
             trusted.setFlags(trusted.flags() | Qt.ItemFlag.ItemIsEditable)
+            signature = p.get("signature", "none")
+            if signature == "valid":
+                signature_text = f"valid ({p.get('signer', '')})"
+            elif signature == "invalid":
+                signature_text = "invalid"
+            else:
+                signature_text = "unsigned"
+            if p.get("requires_signature") and signature != "valid":
+                signature_text += " (required)"
             for c, val in enumerate(
                 [
                     enabled,
@@ -485,6 +496,7 @@ class PluginManagerDialog(QDialog):
                     p.get("id", ""),
                     p.get("name", ""),
                     p.get("version", ""),
+                    signature_text,
                     p.get("error") or p.get("path", ""),
                 ]
             ):

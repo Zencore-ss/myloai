@@ -72,6 +72,7 @@ def test_config_save_load_roundtrip(tmp_path: Path):
         skills_dir=tmp_path / "data" / "skills",
         modelfiles_dir=tmp_path / "data" / "modelfiles",
         plugins_dir=tmp_path / "data" / "plugins",
+        keys_dir=tmp_path / "data" / "keys",
     )
     for p in [
         paths.config_dir,

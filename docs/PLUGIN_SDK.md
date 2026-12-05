@@ -35,6 +35,7 @@ The required manifest keys are:
 | `name` | Yes | Human-readable plugin name |
 | `version` | Yes | Plugin version string |
 | `description` | No | Optional description |
+| `requires_signature` | No | Optional boolean. When `true`, the plugin must carry a valid embedded PGP signature from a trusted key before it can be installed or enabled |
 
 The manifest must be a Python literal dictionary assigned directly in the `Plugin` class body. Literal values such as strings, numbers, lists, and dictionaries are suitable. Do not construct the manifest by calling a function, reading a file, or referencing a variable. MyLoAI parses the source with Python's AST during discovery; a dynamic manifest is rejected.
 
@@ -70,7 +71,31 @@ To trust and enable a plugin:
 
 To disable a plugin, set its Enabled value to `false` and click **Apply Enable/Trust**. **Plugins → Reload** reloads plugins that are already enabled.
 
-Trust is recorded by plugin ID. It is not a signature or code-integrity check. If a plugin file is replaced or updated while keeping the same ID, review the new source again before allowing it to run.
+Trust is recorded by plugin ID. If a plugin file is replaced or updated while keeping the same ID, review the new source again before allowing it to run.
+
+### Plugin signatures (PGP)
+
+MyLoAI can cryptographically verify plugins with an embedded PGP signature. A signed plugin carries a module-level statement:
+
+```python
+_PGP_SIGNATURE = """-----BEGIN PGP SIGNATURE-----
+...
+-----END PGP SIGNATURE-----
+"""
+```
+
+The signed payload is the plugin source with that statement removed (trailing newlines normalized). MyLoAI verifies the detached signature against a trusted keyring built from:
+
+- the bundled vendor keyring at `src/myloai/plugins/keys/*.asc` (shipped inside every packaged build via the PyInstaller datas and inside pip-installed wheels via setuptools package-data), and
+- user-imported public keys at `<data dir>/keys/*.asc`.
+
+Enforcement rules, checked during discovery, **Plugins → Install**, and enable:
+
+- A plugin whose manifest sets `"requires_signature": true` must verify against a trusted key, otherwise install/enable is blocked. First-party plugins should set this.
+- A plugin that carries a signature which does not verify is always blocked.
+- Unsigned plugins without `requires_signature` keep working under ID-based trust, at the user's own risk. The Plugin Manager shows a **Signature** column (`valid (<fingerprint>)`, `invalid`, or `unsigned`).
+
+Maintainers sign plugins with `scripts/sign_plugin.py` (reads the private key from `--key` or `$MYLOAI_PLUGIN_SIGNING_KEY`; the key is never written by the tool). Never commit private keys.
 
 ## 4. Lifecycle
 
@@ -194,8 +219,8 @@ A trusted plugin executes arbitrary Python in the same process as MyLoAI. It can
 Important limitations:
 
 - Plugins are not sandboxed.
-- Trust is ID-based, not cryptographic.
-- MyLoAI does not currently provide code signing or hash pinning.
+- Base trust is ID-based, not cryptographic; plugins can additionally prove origin with an embedded PGP signature verified against the trusted keyring (see "Plugin signatures (PGP)").
+- Signature verification covers the plugin source only; it is not a sandbox or permission system.
 - Discovery avoids importing plugin code, but activation executes it.
 - Trust and enablement are managed in the Plugin Manager through the **Trusted** and **Enabled** columns and the **Apply Enable/Trust** button.
 - The context's tool and command registries are extension points, not a complete end-user automation interface.
@@ -211,6 +236,6 @@ Only install plugins from sources you trust. Read the complete source before add
 - **UI extensions**: add custom PySide6 panels with `context.add_panel(title, widget, area=None)`.
 - **Memory providers**: custom memory backends via `context.register_memory_provider(name, provider)`.
 - **Backend integrations**: provide command/tool wrappers around additional services.
-The repository includes an example plugin at `plugins/sample_plugin.py`. Repository plugins are discovered only when `developer_mode` is enabled in the active configuration.
+The repository includes example plugins at `plugins/sample_plugin.py` and `plugins/tool_calling_plugin.py` (the latter demonstrates model-callable tools registered with `context.register_tool`). Repository plugins are discovered only when `developer_mode` is enabled in the active configuration.
 
 For changes to plugin behavior, update the plugin lifecycle tests and the feature contract in `docs/FEATURE_MATRIX.md`.

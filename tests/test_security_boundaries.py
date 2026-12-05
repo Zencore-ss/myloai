@@ -18,6 +18,7 @@ def _paths(tmp_path: Path) -> AppPaths:
         skills_dir=tmp_path / "data" / "skills",
         modelfiles_dir=tmp_path / "data" / "modelfiles",
         plugins_dir=tmp_path / "data" / "plugins",
+        keys_dir=tmp_path / "data" / "keys",
     )
     for path in (
         paths.config_dir,

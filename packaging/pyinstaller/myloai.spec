@@ -19,6 +19,8 @@ datas += [
     (str(ROOT_DIR / "packaging" / "USER_MANUAL.md"), "docs"),
     (str(ROOT_DIR / "docs" / "PLUGIN_SDK.md"), "docs"),
     (str(ROOT_DIR / "docs" / "LEARNING_GUIDE.md"), "docs"),
+    # Bundled vendor plugin-signing keyring (used by core.plugin_signing.bundled_keys_dir).
+    (str(ROOT_DIR / "src" / PACKAGE / "plugins" / "keys"), "myloai/plugins/keys"),
 ]
 
 analysis = Analysis(

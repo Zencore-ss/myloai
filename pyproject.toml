@@ -18,6 +18,7 @@ dependencies = [
   "psutil>=6.0.0",
   "markdown>=3.6",
   "keyring>=25.0.0",
+  "PGPy>=0.6.0",
 ]
 
 [project.optional-dependencies]
@@ -29,6 +30,9 @@ myloai = "myloai.app:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["myloai*"]
+
+[tool.setuptools.package-data]
+"myloai.plugins.keys" = ["*.asc", "*.gpg", "*.md"]
 
 [tool.ruff]
 line-length = 100

@@ -22,6 +22,7 @@ def test_config_load_save_roundtrip(monkeypatch, tmp_path):
             skills_dir=base / "data" / "skills",
             modelfiles_dir=base / "data" / "modelfiles",
             plugins_dir=base / "data" / "plugins",
+            keys_dir=base / "data" / "keys",
         )
 
     monkeypatch.setattr("myloai.core.config.AppPaths.create", _fake_create)
@@ -83,6 +84,7 @@ def test_reasoning_mode_persists_in_config(monkeypatch, tmp_path):
             skills_dir=base / "data" / "skills",
             modelfiles_dir=base / "data" / "modelfiles",
             plugins_dir=base / "data" / "plugins",
+            keys_dir=base / "data" / "keys",
         )
 
     monkeypatch.setattr("myloai.core.config.AppPaths.create", _fake_create)
