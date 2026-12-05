@@ -11,11 +11,11 @@ The active project is **MyLoAI Control Center**. The Python package and import n
 - **Provider configuration:** connect to a local Ollama service or an OpenAI-compatible API, including compatible llama.cpp servers.
 - **Conversation and prompt management:** save, open, import, and export chats; create, organize, import, and export reusable system prompts.
 - **Generation settings:** adjust sampling and context parameters, save parameter presets, and select the available reasoning mode.
-- **Agent profiles:** create, edit, import, and export profiles. Agent-profile execution is **partial**; saved profiles are not yet the authority for the active chat execution path.
+- **Agent profiles:** create, edit, import, and export profiles. Selecting a profile in the toolbar applies its configured model, linked system prompt, and reasoning setting to the chat session; the `no_tools` execution policy can disable tool use.
 - **Plugins:** install Python plugin files, inspect manifests, enable trusted plugins, and add extension points such as chat interceptors and Qt panels.
 - **Diagnostics:** inspect application logs, captured console output, model-operation status, redacted request data, and streamed response output.
 
-The former `the former legacy repository` repository is the historical archive. The active repository is `Zencore-ss/myloai`.
+The `GR00T-User-706/locallama-gui` repository is the historical archive. The active repository is `Zencore-ss/myloai`.
 
 ## Features
 
@@ -122,7 +122,7 @@ See [Building MyLoAI](docs/BUILDING.md) for production-build requirements and pl
 | **Settings** | Configure endpoints, generation parameters, prompts, themes, shortcuts, and font size |
 | **View** | Show/hide dock panels and restore the default panel layout |
 | **Developer** | Open logs, console, operations, request, and token views |
-| **Help** | Open this application's user manual, About information, and diagnostics |
+| **Help** | Open the Learning Guide, this application's user manual, and About information |
 
 The model toolbar also provides the active model selector. The Models dock shows model metadata when the backend supplies it. The Chat Sessions and System Prompts docks provide quick access to saved conversations and reusable prompts.
 
@@ -130,7 +130,7 @@ The model toolbar also provides the active model selector. The Models dock shows
 
 MyLoAI stores its configuration, application data, and logs in per-user directories selected through the platform's standard directory conventions. The exact paths vary by operating system.
 
-Use **Help → Diagnostics** to display the active configuration, data, and log paths on your computer. Sessions, prompts, agent profiles, Modelfiles, and user plugins are stored beneath the application data directory.
+Diagnostics are available under the **Developer → Diagnostics** submenu: **Logs**, **Console**, **Operations**, **Request Viewer**, and **Token Viewer**. Sessions, prompts, agent profiles, Modelfiles, and user plugins are stored beneath the application data directory. Application-data paths are platform-specific.
 
 Provider API keys are stored in the operating system credential store rather than in `config.json`. Do not publish your configuration directory or diagnostic output without checking it for private information.
 
