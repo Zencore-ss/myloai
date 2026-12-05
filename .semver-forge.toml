@@ -27,5 +27,5 @@ perf = "patch"
 revert = "patch"
 
 [sync]
-targets = [{ type = "text", file = "VERSION" }, { type = "yaml", file = "packaging/myloai-package.yaml", key = "control.Version" }, { type = "shell", file = "packaging/linux/PKGBUILD", key = "pkgver" }]
-
+targets = [{ type = "text", file = "VERSION" }, { type = "yaml", file = "packaging/myloai-package.yaml", key = "control.Version" }, { type = "shell", file = "packaging/linux/PKGBUILD", key = "pkgver" }, { type = "shell", file = "src/myloai/__init__.py", key = "__version__" }]
+discovery_keys = ["__version__", "__init__"]
