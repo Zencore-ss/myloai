@@ -31,6 +31,9 @@ myloai = "myloai.app:main"
 where = ["src"]
 include = ["myloai*"]
 
+[tool.setuptools.package-data]
+"myloai.plugins.keys" = ["*.asc", "*.gpg", "*.md"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
