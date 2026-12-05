@@ -5,6 +5,26 @@
 - **Skills**: skills are `SKILL.md` bundles managed in Skills > Skills Builder... and applied to a chat as its system prompt from the Skills menu or Skills dock (`SkillManager`).
 - **Learning guide**: Help > "What is all this? (Learning Guide)" opens a bundled plain-language explanation of providers, models, agents, skills, plugins, MCP, parameters, and diagnostics (`docs/LEARNING_GUIDE.md`, bundled in frozen builds).
 - New MCP and Skills menus; Skills dock panel; toolbar Agent dropdown.
+## [3.0.0]
+
+### Breaking Changes
+
+- establish src/myloai package layout and repair migration breakage (7fe10f27)
+
+### Fixes
+
+- complete MyLoAI namespace and packaging cleanup (52857542)
+
+### Documentation
+
+- remove obsolete source launcher references (c33eb72d)
+
+### Maintenance
+
+- added the missing .github directory from the legacy repo (e8cda7a9)
+- housekeeping (70852eb9)
+- house keeping, version bump (c3a30a86)
+
 
 ### Changed
 - **Menus are now built correctly in one place**: `MainWindow._build_menus()` owns the full menu structure and `ui/production_fixes.py` (the runtime patch layer) is deleted. Fixed in the base build: Settings "Model Settings" miswiring (now "AI Model Settings..."), fake Agents Import/Export, Developer "Request Inspector" being dropped, "Layout Presets" renamed to "Reset Layout", persisted Theme chooser, versioned About, and bundled-document paths that work in source and frozen builds.
