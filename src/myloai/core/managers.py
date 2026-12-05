@@ -18,6 +18,12 @@ from myloai.core.domain import (
     SkillRecord,
     now_iso,
 )
+from myloai.core.plugin_signing import (
+    SIGNATURE_STATUS_VALID,
+    bundled_keys_dir,
+    load_trusted_keys,
+    verify_plugin_source,
+)
 
 
 class SessionManager:
@@ -316,6 +322,34 @@ class PluginManager:
         self.config = config
         self.context = context
         self.loaded: dict[str, LoadedPlugin] = {}
+        self._trusted_keys: list | None = None
+
+    def trusted_keys(self) -> list:
+        """Trusted PGP public keys: user-imported keys plus the bundled vendor keyring."""
+        if self._trusted_keys is None:
+            self._trusted_keys = load_trusted_keys(
+                [getattr(self.config.paths, "keys_dir", None), bundled_keys_dir()]
+            )
+        return self._trusted_keys
+
+    def check_signature(self, path: Path, manifest: dict[str, Any]) -> None:
+        """Enforce the embedded-signature trust layer before a plugin may be installed or enabled.
+
+        Plugins whose manifest sets ``requires_signature`` must carry a valid embedded PGP
+        signature from a trusted key. Any plugin that carries a signature must verify.
+        Unsigned plugins without ``requires_signature`` keep working under ID-based trust.
+        """
+        result = verify_plugin_source(path.read_text(encoding="utf-8"), self.trusted_keys())
+        plugin_id = manifest.get("id", path.stem)
+        if manifest.get("requires_signature") and result.status != SIGNATURE_STATUS_VALID:
+            raise PermissionError(
+                f"Plugin '{plugin_id}' requires a valid embedded PGP signature from a trusted key "
+                f"(signature status: {result.status}; {result.detail})."
+            )
+        if result.status == "invalid":
+            raise ValueError(
+                f"Plugin '{plugin_id}' has an embedded PGP signature that failed verification: {result.detail}"
+            )
 
     def _validate_manifest(self, manifest: dict[str, Any], path: Path) -> dict[str, Any]:
         required = ("id", "name", "version")
@@ -369,6 +403,18 @@ class PluginManager:
                 manifest.update(self._read_static_manifest(path))
             except Exception as exc:  # noqa: BLE001 - discovery must isolate invalid plugins
                 manifest["error"] = str(exc)
+            if "error" not in manifest:
+                try:
+                    result = verify_plugin_source(
+                        path.read_text(encoding="utf-8"), self.trusted_keys()
+                    )
+                    manifest["signature"] = result.status
+                    if result.fingerprint:
+                        manifest["signer"] = result.fingerprint
+                except Exception as exc:  # noqa: BLE001 - signature inspection must not break discovery
+                    manifest["signature"] = "invalid"
+                    manifest["signature_error"] = str(exc)
+                manifest["requires_signature"] = bool(manifest.get("requires_signature", False))
             discovered.append(manifest)
         return discovered
 
@@ -398,8 +444,9 @@ class PluginManager:
         self.config.save()
 
     def install(self, source: Path) -> Path:
-        """Copy a plugin file into the user plugin directory after static manifest validation."""
-        self._read_static_manifest(source)
+        """Copy a plugin file into the user plugin directory after manifest and signature checks."""
+        manifest = self._read_static_manifest(source)
+        self.check_signature(source, manifest)
         dest = self.config.paths.plugins_dir / source.name
         self.config.paths.plugins_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
@@ -409,7 +456,10 @@ class PluginManager:
         manifest = self._read_static_manifest(path)
         plugin_id = manifest["id"]
         if plugin_id not in self.config.trusted_plugins:
-            raise PermissionError(f"Plugin '{plugin_id}' is not trusted. Add it to trusted_plugins before enabling.")
+            raise PermissionError(
+                f"Plugin '{plugin_id}' is not trusted. Add it to trusted_plugins before enabling."
+            )
+        self.check_signature(path, manifest)
 
         module = self._load_module(path)
         cls = getattr(module, "Plugin", None)
