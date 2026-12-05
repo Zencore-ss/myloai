@@ -483,6 +483,12 @@ Avoid mixing unrelated work:
 
 If multiple areas must change, document why.
 
+### Commit granularity and format
+
+- Make **one commit per file**, using conventional commit messages (`docs:`, `fix:`, `feat:`, etc.).
+- Keep each commit scoped to the smallest meaningful change. Do not bundle many files or large diffs into a single commit, and do not split one logical change across many commits.
+- The presence of `.semver-forge.toml` means versioning is managed externally by SemVer Forge; never edit version numbers as part of a commit (see section 6).
+
 ---
 
 ## 17. Final Response Requirements
