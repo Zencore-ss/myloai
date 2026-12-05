@@ -5,6 +5,8 @@
 - **Skills**: skills are `SKILL.md` bundles managed in Skills > Skills Builder... and applied to a chat as its system prompt from the Skills menu or Skills dock (`SkillManager`).
 - **Learning guide**: Help > "What is all this? (Learning Guide)" opens a bundled plain-language explanation of providers, models, agents, skills, plugins, MCP, parameters, and diagnostics (`docs/LEARNING_GUIDE.md`, bundled in frozen builds).
 - New MCP and Skills menus; Skills dock panel; toolbar Agent dropdown.
+- Added a tool-calling example plugin at `plugins/tool_calling_plugin.py` that registers model-callable tools (`calculator`, `text_stats`, `current_time`, `slugify`) via `context.register_tool`; covered by `tests/test_tool_calling_plugin.py`.
+- **Plugin PGP signature verification**: plugins can carry an embedded `_PGP_SIGNATURE` block verified against a trusted keyring (bundled `src/myloai/plugins/keys/*.asc` plus user-imported `<data dir>/keys/*.asc`). Manifests may set `requires_signature: true` to demand a valid signature; invalid signatures always block install/enable, while unsigned plugins keep ID-based trust. The Plugin Manager shows a Signature column, and `scripts/sign_plugin.py` signs plugins for maintainers (`core/plugin_signing.py`, `tests/test_plugin_signing.py`; new `PGPy` dependency).
 ## [3.0.0]
 
 ### Breaking Changes
