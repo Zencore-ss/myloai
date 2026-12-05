@@ -9,6 +9,7 @@ from myloai.core.plugin_signing import (
     SIGNATURE_STATUS_INVALID,
     SIGNATURE_STATUS_NONE,
     SIGNATURE_STATUS_VALID,
+    bundled_keys_dir,
     canonical_payload,
     extract_signature,
     generate_signing_keypair,
@@ -98,6 +99,12 @@ def test_tampered_source_fails_verification(signing_key):
 def test_unsigned_source_reports_none():
     result = verify_plugin_source(PLUGIN_TEMPLATE.format(manifest="{'id': 'demo'}"), [])
     assert result.status == SIGNATURE_STATUS_NONE
+
+
+def test_bundled_keys_dir_resolves_in_source_checkout():
+    keys_dir = bundled_keys_dir()
+    assert keys_dir.is_dir()
+    assert (keys_dir / "README.md").exists()
 
 
 def test_load_trusted_keys_skips_unreadable_files(tmp_path, public_key_blob):
