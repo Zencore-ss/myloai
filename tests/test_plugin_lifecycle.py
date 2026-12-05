@@ -8,7 +8,7 @@ from myloai.core.managers import PluginContext, PluginManager
 
 class FakeConfig:
     def __init__(self, plugins_dir: Path) -> None:
-        self.paths = SimpleNamespace(plugins_dir=plugins_dir)
+        self.paths = SimpleNamespace(plugins_dir=plugins_dir, keys_dir=plugins_dir / "keys")
         self.developer_mode = False
         self.enabled_plugins = {}
         self.trusted_plugins = []
