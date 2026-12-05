@@ -10,7 +10,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy
 APP_NAME = "MyLoAI Control Center"
 APP_EXECUTABLE = "MyLoAI_Control_Center"
 PACKAGE = "myloai"
-ROOT_DIR = Path(SPECPATH).resolve().parents[2]
+ROOT_DIR = Path(SPECPATH).resolve().parents[1]
 ICON_PATH = ROOT_DIR / "packaging" / "assets" / "MyLoAI-icon-dark.png"
 
 hiddenimports = collect_submodules(PACKAGE) + collect_submodules("keyring.backends")
@@ -18,6 +18,7 @@ datas = collect_data_files(PACKAGE, include_py_files=False) + copy_metadata("key
 datas += [
     (str(ROOT_DIR / "packaging" / "USER_MANUAL.md"), "docs"),
     (str(ROOT_DIR / "docs" / "PLUGIN_SDK.md"), "docs"),
+    (str(ROOT_DIR / "docs" / "LEARNING_GUIDE.md"), "docs"),
 ]
 
 analysis = Analysis(

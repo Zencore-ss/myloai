@@ -4,20 +4,24 @@ from myloai.ui.controllers.model_controller import ModelController
 
 
 class _Window:
-    def __init__(self, model_name=""):
+    def __init__(self, model_name="", confirm=True):
         self._model_name = model_name
+        self._confirm = confirm
+        self.infos = []
         self.async_calls = []
 
     def model_name(self):
         return self._model_name
 
-    def append_terminal(self, _text):
-        pass
+    def show_info(self, title, text):
+        self.infos.append((title, text))
+
+    def ask_confirm(self, _title, _text):
+        if not self._confirm:
+            raise AssertionError("ask_confirm should not be called")
+        return True
 
     def refresh_backend(self):
-        pass
-
-    def add_worker(self, _worker):
         pass
 
     def run_async(self, coro_factory, done_msg, **kwargs):
@@ -27,68 +31,16 @@ class _Window:
         pass
 
 
-def test_delete_model_without_selection_shows_info(monkeypatch):
-    events = []
-
-    class _MessageBox:
-        class StandardButton:
-            Yes = 1
-            No = 2
-
-        @staticmethod
-        def information(_parent, title, text):
-            events.append(("info", title, text))
-
-        @staticmethod
-        def question(*_args, **_kwargs):
-            raise AssertionError("question should not be called")
-
-    class _QtWidgets:
-        QMessageBox = _MessageBox
-
-    original_import = __import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "PySide6.QtWidgets":
-            return _QtWidgets
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr("builtins.__import__", fake_import)
-
-    window = _Window(model_name="")
+def test_delete_model_without_selection_shows_info():
+    window = _Window(model_name="", confirm=False)
     ctrl = ModelController(SimpleNamespace(active_profile=lambda: None), window)
     ctrl.delete_model(parent=None)
 
-    assert events and events[0][0] == "info"
+    assert window.infos == [("Delete Model", "Select a model before attempting deletion.")]
     assert window.async_calls == []
 
 
 def test_delete_model_confirmed_runs_async(monkeypatch):
-    class _MessageBox:
-        class StandardButton:
-            Yes = 1
-            No = 2
-
-        @staticmethod
-        def information(*_args, **_kwargs):
-            raise AssertionError("information should not be called")
-
-        @staticmethod
-        def question(*_args, **_kwargs):
-            return _MessageBox.StandardButton.Yes
-
-    class _QtWidgets:
-        QMessageBox = _MessageBox
-
-    original_import = __import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "PySide6.QtWidgets":
-            return _QtWidgets
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr("builtins.__import__", fake_import)
-
     window = _Window(model_name="llama3:8b")
     ctrl = ModelController(SimpleNamespace(active_profile=lambda: SimpleNamespace()), window)
 

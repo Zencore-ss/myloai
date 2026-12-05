@@ -21,6 +21,15 @@ cp packaging/USER_MANUAL.md "$APP_PATH/Contents/Resources/MyLoAI/USER_MANUAL.md"
 cp LICENSE "$APP_PATH/Contents/Resources/MyLoAI/LICENSE"
 
 rm -f "$DMG_PATH"
-hdiutil create -volname "$APP_NAME" -srcfolder "$APP_PATH" -ov -format UDZO "$DMG_PATH"
+for attempt in 1 2 3; do
+    if hdiutil create -volname "$APP_NAME" -srcfolder "$APP_PATH" -ov -format UDZO "$DMG_PATH"; then
+        break
+    fi
+    if [ "$attempt" -eq 3 ]; then
+        echo "hdiutil create failed after 3 attempts" >&2
+        exit 1
+    fi
+    sleep 5
+done
 
 echo "Created $DMG_PATH"

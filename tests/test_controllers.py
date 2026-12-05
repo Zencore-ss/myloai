@@ -11,9 +11,17 @@ class FakeWindow:
         self.generated = False
         self.saved = False
         self.logs = []
+        self.ask_int_result = (0, False)
+        self.ask_multiline_text_result = ("", False)
 
     def current_tab(self):
         return self.tab
+
+    def ask_int(self, *_args, **_kwargs):
+        return self.ask_int_result
+
+    def ask_multiline_text(self, *_args, **_kwargs):
+        return self.ask_multiline_text_result
 
     def set_tab_title(self, title):
         self.title = title
@@ -72,24 +80,17 @@ from myloai.ui.controllers.model_controller import ModelController
 from myloai.ui.controllers.plugin_controller import PluginController
 
 
-def test_edit_message_uses_visible_index_and_skips_internal_system(monkeypatch):
+def test_edit_message_uses_visible_index_and_skips_internal_system():
     session = ChatSession(provider="p", model="m")
     hidden = ChatMessage("system", "internal", metadata={"internal": True, "source": "app"})
     user = ChatMessage("user", "hello")
     assistant = ChatMessage("assistant", "answer")
     session.messages = [hidden, user, assistant]
     window = FakeWindow(session)
+    window.ask_int_result = (1, True)
+    window.ask_multiline_text_result = ("edited", True)
     sessions = FakeSessions()
     controller = ChatController(sessions, SimpleNamespace(paths=SimpleNamespace(sessions_dir=None)), window)
-
-    monkeypatch.setattr(
-        "PySide6.QtWidgets.QInputDialog.getInt",
-        lambda *args, **kwargs: (1, True),
-    )
-    monkeypatch.setattr(
-        "PySide6.QtWidgets.QInputDialog.getMultiLineText",
-        lambda *args, **kwargs: ("edited", True),
-    )
 
     controller.edit_message(None)
 
@@ -97,20 +98,16 @@ def test_edit_message_uses_visible_index_and_skips_internal_system(monkeypatch):
     assert user.content == "edited"
 
 
-def test_delete_message_uses_visible_index_and_skips_internal_system(monkeypatch):
+def test_delete_message_uses_visible_index_and_skips_internal_system():
     session = ChatSession(provider="p", model="m")
     hidden = ChatMessage("system", "internal", metadata={"internal": True, "source": "app"})
     user = ChatMessage("user", "hello")
     assistant = ChatMessage("assistant", "answer")
     session.messages = [hidden, user, assistant]
     window = FakeWindow(session)
+    window.ask_int_result = (1, True)
     sessions = FakeSessions()
     controller = ChatController(sessions, SimpleNamespace(paths=SimpleNamespace(sessions_dir=None)), window)
-
-    monkeypatch.setattr(
-        "PySide6.QtWidgets.QInputDialog.getInt",
-        lambda *args, **kwargs: (1, True),
-    )
 
     controller.delete_message(None)
 

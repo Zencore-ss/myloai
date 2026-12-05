@@ -42,7 +42,7 @@ The manifest ID must remain the same between discovery and plugin activation.
 
 ## 2. Where plugins are discovered
 
-MyLoAI searches for Python files in the user plugin directory. Use **Help → Diagnostics** to display the active application data path; the user plugin directory is the `plugins` subdirectory beneath that data directory.
+MyLoAI searches for Python files in the user plugin directory. The application-data directory is platform-specific; the user plugin directory is the `plugins` subdirectory beneath that data directory.
 
 The repository's `plugins/` directory is scanned only when `developer_mode` is enabled in the active `config.json`. This is intended for local development and testing, not normal end-user installation.
 
@@ -57,33 +57,18 @@ The repository's `plugins/` directory is scanned only when `developer_mode` is e
 
 Installing or discovering a plugin does not execute its module.
 
-### Trust the plugin
+### Trust and enable the plugin
 
-A plugin must be trusted before it can be enabled. The current Plugin Manager dialog does **not** include a trust-approval control. Trust is stored in the `trusted_plugins` array in the active `config.json`.
+A plugin must be trusted before it can be enabled, but a plugin can be trusted without being enabled. The Plugin Manager provides editable **Trusted** and **Enabled** columns.
 
-To trust a plugin:
+To trust and enable a plugin:
 
-1. Open **Help → Diagnostics** and note the exact configuration file path.
-2. Close MyLoAI before editing the file.
-3. Back up `config.json`.
-4. Open `config.json` and add the plugin's exact manifest ID to the `trusted_plugins` array. Preserve any IDs already present.
+1. Open **Plugins → Plugin Manager**.
+2. Set the plugin's **Trusted** value to `true`.
+3. Set its **Enabled** value to `true` if the plugin should be enabled.
+4. Click **Apply Enable/Trust**.
 
-For example, if the plugin manifest contains `"id": "hello_panel"`, the relevant configuration is:
-
-```json
-{
-  "trusted_plugins": [
-    "hello_panel"
-  ]
-}
-```
-
-This is an example of the relevant setting, not a replacement for the rest of your configuration file.
-
-5. Save the file and restart MyLoAI.
-6. Open **Plugins → Plugin Manager**, set the plugin's Enabled value to `true`, and choose **Apply Enable/Disable**.
-
-To disable a plugin, set its Enabled value to `false` and apply the change. **Plugins → Reload** reloads plugins that are already enabled.
+To disable a plugin, set its Enabled value to `false` and click **Apply Enable/Trust**. **Plugins → Reload** reloads plugins that are already enabled.
 
 Trust is recorded by plugin ID. It is not a signature or code-integrity check. If a plugin file is replaced or updated while keeping the same ID, review the new source again before allowing it to run.
 
@@ -115,7 +100,7 @@ The current `PluginContext` exposes the following attributes and methods.
 | `context.tools` | Dictionary populated by `register_tool` |
 | `context.commands` | Dictionary populated by `register_command` |
 | `context.chat_interceptors` | Ordered list populated by `register_chat_interceptor` |
-| `context.memory_providers` | Reserved dictionary; no dedicated registration helper is currently provided |
+| `context.memory_providers` | Dictionary populated by `register_memory_provider` |
 
 ### Methods
 
@@ -123,6 +108,7 @@ The current `PluginContext` exposes the following attributes and methods.
 context.register_tool(name, callable_)
 context.register_command(name, callable_)
 context.register_chat_interceptor(callable_)
+context.register_memory_provider(name, provider)
 context.add_panel(title, widget, area=None)
 ```
 
@@ -130,8 +116,9 @@ context.add_panel(title, widget, area=None)
 - **register_command:** stores a callable under the supplied name in the shared plugin context.
 - **register_chat_interceptor:** adds a callable to the outbound chat-message interceptor chain. The callable receives the message list and must return the message list to be sent.
 - **add_panel:** adds a PySide6 widget as a dockable panel in the main window. The optional `area` argument is a Qt dock-widget area.
+- **register_memory_provider:** registers a named provider in `context.memory_providers` and tracks it as a plugin registration. MyLoAI does not provide a built-in memory retrieval or persistence pipeline.
 
-The active chat path invokes registered chat interceptors before sending a request. The context also exposes tool and command registries, but a complete user-facing command/tool execution framework is not part of the current documented application contract. The `memory_providers` dictionary is only an exposed storage point; it does not currently have a dedicated registration or integration API.
+The active chat path invokes registered chat interceptors before sending a request. The context also exposes tool and command registries, but a complete user-facing command/tool execution framework is not part of the current documented application contract. Memory providers registered through `register_memory_provider` are stored in `context.memory_providers` and tracked as plugin registrations; MyLoAI does not provide a built-in memory retrieval or persistence pipeline.
 
 ## 6. Example: chat interceptor
 
@@ -144,6 +131,11 @@ class Plugin:
     }
 
     def activate(self, context):
+        context.register_tool("tool_name", lambda text: text)
+        context.register_command("command_name", lambda: None)
+        context.register_chat_interceptor(lambda messages: messages)
+        context.register_memory_provider("memory_name", lambda: {})
+        context.add_panel("Panel title", some_qwidget)
         self.context = context
         context.register_chat_interceptor(self.inspect_messages)
 
@@ -157,6 +149,11 @@ class Plugin:
         self.context = None
 ```
 
+## Installation and lifecycle
+
+Plugins > Install validates the static manifest and only then copies the file into the user plugin directory. Discovery never imports plugin code. Enabling requires the plugin ID to be present in `trusted_plugins`; the Plugin Manager dialog exposes trust, enable/disable, reload, and uninstall. Everything a plugin registers during `activate()` is tracked per plugin ID and removed again on `disable()` or `reload()`, and a failed `activate()` rolls back its partial registrations.
+
+## Manifest validation
 Interceptors run in registration order. They receive the outbound message list, including the conversation messages prepared by MyLoAI. Do not log or transmit private conversation content without the user's explicit knowledge and consent.
 
 ## 7. Example: Qt panel
@@ -200,14 +197,20 @@ Important limitations:
 - Trust is ID-based, not cryptographic.
 - MyLoAI does not currently provide code signing or hash pinning.
 - Discovery avoids importing plugin code, but activation executes it.
-- The Plugin Manager currently has no trust-approval UI; trust must be added to `trusted_plugins` in `config.json`.
+- Trust and enablement are managed in the Plugin Manager through the **Trusted** and **Enabled** columns and the **Apply Enable/Trust** button.
 - The context's tool and command registries are extension points, not a complete end-user automation interface.
-- Memory providers have no dedicated registration helper or integrated lifecycle.
+- Memory providers can be registered and tracked via `context.register_memory_provider`, but MyLoAI does not provide a built-in memory retrieval or persistence pipeline.
 
 Only install plugins from sources you trust. Read the complete source before adding its ID to `trusted_plugins`. Treat plugin updates as new code that needs review, even if the plugin ID is unchanged.
 
 ## 9. Development reference
 
+- **Tools**: callable utilities agents and workflows can invoke via `context.register_tool(name, callable)`.
+- **Commands**: UI or automation commands via `context.register_command(name, callable)`.
+- **Chat interceptors**: receive and return the outbound `ChatMessage` list before a request is sent via `context.register_chat_interceptor(callable)`.
+- **UI extensions**: add custom PySide6 panels with `context.add_panel(title, widget, area=None)`.
+- **Memory providers**: custom memory backends via `context.register_memory_provider(name, provider)`.
+- **Backend integrations**: provide command/tool wrappers around additional services.
 The repository includes an example plugin at `plugins/sample_plugin.py`. Repository plugins are discovered only when `developer_mode` is enabled in the active configuration.
 
 For changes to plugin behavior, update the plugin lifecycle tests and the feature contract in `docs/FEATURE_MATRIX.md`.

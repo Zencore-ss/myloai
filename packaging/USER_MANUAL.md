@@ -60,6 +60,19 @@ If the connection check fails, setup still saves the selected default model and 
 
 A failed model pull does not mean setup configuration was discarded. The application reports the pull error and leaves the selected model configured.
 
+When reporting a problem, include the MyLoAI version, operating system, provider type, and a concise description of the failing operation. Do not include passwords, API keys, tokens, or other private credentials.
+
+## MCP servers
+
+Open **MCP > MCP Servers...** to add an MCP server by command and arguments (for example `npx -y <server-package>`), enable it, and test the connection. Enabled servers start automatically with the app; their tools appear under **MCP > List MCP Tools** and are offered to the model during chat when tools are available.
+
+## Skills
+
+**Skills > Skills Builder...** manages skills — reusable instruction bundles stored as `SKILL.md`. **Skills > Apply Skill to Chat...** (or double-click in the Skills panel) applies a skill's instructions as the chat's system prompt.
+
+## Learning guide
+
+**Help > What is all this? (Learning Guide)** explains every part of the application in plain language.
 ## 5. Configure or change a provider
 
 Open **Settings → API Endpoints**.
@@ -149,7 +162,7 @@ Use **Settings → Default System Prompt** to change the default prompt applied 
 
 ## 10. Generation parameters
 
-Open **Settings → Parameters** or **Settings → AI Model Settings...**.
+Open **Settings → AI Model Settings...**.
 
 The parameter dialog exposes generation controls such as temperature, top-k, top-p, minimum-p, repetition penalty, output token limit, seed, context size, batch size, GPU layer count, stop strings, and reasoning mode.
 
@@ -162,17 +175,17 @@ The dialog also supports saving and loading named parameter presets. Parameter m
 
 Open **Agents → Create** or **Agents → Manage** to create or edit agent profiles. Profiles can also be imported and exported as JSON.
 
-**Current limitation:** agent profile management is implemented, but profile execution is partial. The active chat path does not yet use saved agent profiles as its execution authority. Creating a profile does not mean that the application will automatically run it as an agent.
+The agent selector in the toolbar applies a profile to the current chat session. A profile can configure the model, a linked saved system prompt, and the reasoning mode. The selected profile is associated with the session and used during generation; the `no_tools` execution policy disables tool use. A profile is chat configuration, not an autonomous background agent.
 
 ## 12. Plugins
 
 Plugins are optional Python files. They run inside the MyLoAI process and are not sandboxed.
 
 - Use **Plugins → Install** to copy a Python plugin file into the user plugin directory.
-- Use **Plugins → Plugin Manager** to inspect discovered plugins and apply enable/disable changes.
+- Use **Plugins → Plugin Manager** to inspect discovered plugins. The manager provides editable **Trusted** and **Enabled** columns; set them as needed and click **Apply Enable/Trust**.
 - Use **Plugins → Reload** to reload plugins that are already enabled.
 
-A plugin must have a valid manifest and be explicitly trusted before it can be enabled. The current Plugin Manager does not provide a trust-approval button. Trust is stored in the `trusted_plugins` list in `config.json`; the Plugin SDK explains the manual trust step.
+A plugin must have a valid manifest and be explicitly trusted before it can be enabled. Trusting and enabling are separate actions in the Plugin Manager: set **Trusted** to `true`, set **Enabled** to `true` if the plugin should run, and click **Apply Enable/Trust**.
 
 Do not install or trust code you have not reviewed. An enabled plugin can access files, network resources, and other capabilities available to your user account.
 
@@ -183,8 +196,8 @@ See the [Plugin SDK](../docs/PLUGIN_SDK.md) for the exact manifest format, lifec
 The application uses dockable panels, including Models, Chat Sessions, System Prompts, Diagnostics, Request Viewer, and Token/Response Viewer.
 
 - **View → Toggle Panels:** show or hide dock panels.
-- **View → Layout Presets:** restore the default panel layout.
-- **Settings → Themes:** choose MyLoAI Dark or System.
+- **View → Reset Layout:** restore the default panel layout.
+- **Settings → Theme...**: choose MyLoAI Dark or System.
 - **Settings → Increase Font Size / Decrease Font Size / Reset Font Size:** adjust the interface text size.
 
 Keyboard shortcuts:
@@ -211,7 +224,6 @@ The **Developer → Diagnostics** submenu contains:
 - **Request Viewer:** a redacted representation of the most recent outbound request. The app-internal system prompt is redacted.
 - **Token Viewer:** streamed response output for the active generation.
 
-**Help → Diagnostics** also prints system details and the exact configuration, data, and log paths into the Console.
 
 Common checks:
 
@@ -223,7 +235,7 @@ Common checks:
 | OpenAI-compatible server returns 404 | Check whether the base URL needs a `/v1` suffix. |
 | Model pull/push/create fails | Check whether the selected backend supports that operation and inspect Operations and Logs. |
 | Plugin does not appear | Confirm it is a `.py` file in the user plugin directory and that its manifest is valid. |
-| Plugin cannot be enabled | Confirm its ID is present in `trusted_plugins` in the active `config.json`, then restart MyLoAI and try again. |
+| Plugin cannot be enabled | In the Plugin Manager, set its **Trusted** and **Enabled** values appropriately and click **Apply Enable/Trust**. If enablement fails, inspect the displayed error and the application logs. |
 
 When requesting support, include the application version, operating system, provider type, and the operation that failed. Remove private hostnames, usernames, and other identifying details as needed. Never send API keys, passwords, or access tokens.
 
@@ -231,7 +243,7 @@ When requesting support, include the application version, operating system, prov
 
 MyLoAI uses platform-specific per-user directories for configuration, application data, and logs. The exact locations differ between operating systems.
 
-Use **Help → Diagnostics** to see the paths used by your current installation.
+Application-data, configuration, and log paths are platform-specific.
 
 The configuration file is named `config.json`. It stores provider profiles, generation settings, plugin trust/enablement state, and interface settings. Provider API keys are stored separately through the operating system credential store and are excluded from the JSON file.
 
@@ -241,7 +253,7 @@ Application data includes saved sessions, prompts, agent profiles, Modelfiles, a
 
 For a native installation, install a newer release using the package or installer for your operating system. Follow the release notes for any version-specific migration or compatibility notes.
 
-Uninstall MyLoAI using the operating system's normal application removal mechanism. Application files and per-user data are separate. Check the paths shown by **Help → Diagnostics** and back up anything you want to keep before deleting application data manually.
+Uninstall MyLoAI using the operating system's normal application removal mechanism. Application files and per-user data are separate. Identify the platform-specific MyLoAI application-data directory, and back up anything you want to preserve before manually deleting application data.
 
 ## Related documentation
 

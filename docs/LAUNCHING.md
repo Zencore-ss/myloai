@@ -56,14 +56,6 @@ The editable installation makes the `src/myloai` package importable in the devel
 myloai
 ```
 
-On Windows PowerShell, activate the virtual environment with:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Then install with `python -m pip install -e ".[dev]"` and launch with `python -m myloai` or `myloai`.
-
 ## Development launcher helpers
 
 The repository also contains development-only launcher and desktop-entry helpers:
@@ -78,6 +70,6 @@ These commands preview the development helper behavior. They are not required fo
 ## Documentation opened from the application
 
 - **Help → Documentation** opens the bundled end-user manual.
-- **Plugins → Developer Mode** opens the bundled Plugin SDK documentation.
+- **Plugins → Plugin SDK Documentation** opens the bundled Plugin SDK documentation.
 
 For production build prerequisites and platform-specific build commands, see [Building MyLoAI](BUILDING.md).

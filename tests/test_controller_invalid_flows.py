@@ -49,53 +49,27 @@ def test_chat_controller_invalid_prompt_no_crash():
     assert win.tab.session.messages == []
 
 
-def test_model_controller_invalid_model_name_no_crash(monkeypatch):
-    class _Window:
-        def __init__(self):
-            self.added = []
+def test_model_controller_invalid_model_name_no_crash():
+    events = []
 
+    class _Window:
         def model_name(self):
             return ""
 
-        def append_terminal(self, _text):
-            pass
+        def ask_text(self, _title, _label, text=""):
+            return "", True
+
+        def show_info(self, title, message):
+            events.append((title, message))
 
         def refresh_backend(self):
             pass
-
-        def add_worker(self, worker):
-            self.added.append(worker)
 
         def run_async(self, *_args, **_kwargs):
             raise AssertionError("run_async should not be called")
 
         def open_modelfile_editor(self):
             pass
-
-    class _InputDialog:
-        @staticmethod
-        def getText(*_args, **_kwargs):
-            return "", True
-
-    events = []
-
-    class _MessageBox:
-        @staticmethod
-        def information(_parent, title, message):
-            events.append((title, message))
-
-    class _QtWidgets:
-        QInputDialog = _InputDialog
-        QMessageBox = _MessageBox
-
-    original_import = __import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "PySide6.QtWidgets":
-            return _QtWidgets
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr("builtins.__import__", fake_import)
 
     ctrl = ModelController(SimpleNamespace(active_profile=lambda: None), _Window())
     ctrl.pull_model(parent=None)

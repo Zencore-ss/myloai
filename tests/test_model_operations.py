@@ -41,8 +41,10 @@ class _StreamTask:
 
 
 class _ModelWindow:
-    def __init__(self, model_name=""):
+    def __init__(self, model_name="", text_result=("model", True), confirm_result=True):
         self._model_name = model_name
+        self.text_result = text_result
+        self.confirm_result = confirm_result
         self.workers = []
         self.events = []
         self.refreshes = 0
@@ -50,6 +52,18 @@ class _ModelWindow:
 
     def model_name(self):
         return self._model_name
+
+    def ask_text(self, _title, _label, text=""):
+        return self.text_result
+
+    def ask_confirm(self, _title, _text):
+        return self.confirm_result
+
+    def show_info(self, title, message):
+        self.events.append(("info", title, message))
+
+    def show_error(self, title, error):
+        self.events.append(("critical", title, error))
 
     def begin_operation(self, operation):
         self.events.append(("start", operation))
@@ -66,54 +80,19 @@ class _ModelWindow:
     def refresh_backend(self):
         self.refreshes += 1
 
-    def add_worker(self, worker):
-        self.workers.append(worker)
+    def run_stream(self, iterator_factory, on_token, on_done, on_error):
+        task = _StreamTask(iterator_factory)
+        task.token.connect(on_token)
+        task.completed.connect(on_done)
+        task.error.connect(on_error)
+        self.workers.append(task)
+        task.start()
 
     def run_async(self, coro_factory, done_msg, **kwargs):
         self.async_calls.append((coro_factory, done_msg, kwargs))
 
     def open_modelfile_editor(self):
         pass
-
-
-def _patch_widgets(monkeypatch, *, text=("model", True), question=1, events=None):
-    events = events if events is not None else []
-
-    class _InputDialog:
-        @staticmethod
-        def getText(*_args, **_kwargs):
-            return text
-
-    class _MessageBox:
-        class StandardButton:
-            Yes = 1
-            No = 2
-
-        @staticmethod
-        def information(_parent, title, message):
-            events.append(("information", title, message))
-
-        @staticmethod
-        def question(*_args, **_kwargs):
-            return question
-
-        @staticmethod
-        def critical(_parent, title, message):
-            events.append(("critical", title, message))
-
-    class _Widgets:
-        QInputDialog = _InputDialog
-        QMessageBox = _MessageBox
-
-    original_import = __import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "PySide6.QtWidgets":
-            return _Widgets
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr("builtins.__import__", fake_import)
-    return events
 
 
 def test_run_async_routes_lifecycle_to_operations_before_dialog(monkeypatch):
@@ -150,15 +129,11 @@ def test_run_async_routes_lifecycle_to_operations_before_dialog(monkeypatch):
 
 
 def test_pull_stream_collapses_repeated_status_and_updates_progress(monkeypatch):
-    _patch_widgets(monkeypatch, text=("  llama3.1:8b  ", True))
-    monkeypatch.setattr(
-        "myloai.ui.controllers.model_controller.StreamTask", _StreamTask
-    )
     monkeypatch.setattr(
         "myloai.ui.controllers.model_controller.create_backend",
         lambda _profile: SimpleNamespace(pull_model=lambda _name: None),
     )
-    window = _ModelWindow()
+    window = _ModelWindow(text_result=("  llama3.1:8b  ", True))
     controller = ModelController(SimpleNamespace(active_profile=lambda: object()), window)
 
     controller.pull_model(parent=None)
@@ -178,10 +153,6 @@ def test_pull_stream_collapses_repeated_status_and_updates_progress(monkeypatch)
 
 
 def test_pull_partial_chunks_do_not_create_corrupt_history(monkeypatch):
-    _patch_widgets(monkeypatch)
-    monkeypatch.setattr(
-        "myloai.ui.controllers.model_controller.StreamTask", _StreamTask
-    )
     monkeypatch.setattr(
         "myloai.ui.controllers.model_controller.create_backend",
         lambda _profile: SimpleNamespace(pull_model=lambda _name: None),
@@ -198,10 +169,6 @@ def test_pull_partial_chunks_do_not_create_corrupt_history(monkeypatch):
 
 
 def test_stream_error_updates_operations_before_dialog(monkeypatch):
-    dialog_events = _patch_widgets(monkeypatch, events=[])
-    monkeypatch.setattr(
-        "myloai.ui.controllers.model_controller.StreamTask", _StreamTask
-    )
     monkeypatch.setattr(
         "myloai.ui.controllers.model_controller.create_backend",
         lambda _profile: SimpleNamespace(push_model=lambda _name: None),
@@ -212,13 +179,12 @@ def test_stream_error_updates_operations_before_dialog(monkeypatch):
     controller.push_model(None)
     window.workers[0].error.emit("not supported")
 
-    assert window.events[-1] == ("error", "Push Model: model", "not supported")
-    assert dialog_events[-1] == ("critical", "Push Model", "not supported")
+    assert window.events[-2] == ("error", "Push Model: model", "not supported")
+    assert window.events[-1] == ("critical", "Push Model", "not supported")
 
 
-def test_clone_strips_names_and_delete_contract_remains_public(monkeypatch):
-    _patch_widgets(monkeypatch, text=("  destination  ", True))
-    window = _ModelWindow("  source  ")
+def test_clone_strips_names_and_delete_contract_remains_public():
+    window = _ModelWindow("  source  ", text_result=("  destination  ", True))
     controller = ModelController(SimpleNamespace(active_profile=lambda: object()), window)
 
     controller.clone_model(None)
