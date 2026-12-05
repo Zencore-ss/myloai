@@ -101,6 +101,34 @@ def test_unsigned_source_reports_none():
     assert result.status == SIGNATURE_STATUS_NONE
 
 
+def test_plugin_signing_works_without_stdlib_imghdr():
+    """Python 3.13 removed imghdr (PEP 594); pgpy must still import and verify."""
+    import subprocess
+    import sys
+
+    code = (
+        "import importlib.abc, sys\n"
+        "class Blocker(importlib.abc.MetaPathFinder):\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name == 'imghdr':\n"
+        "            raise ModuleNotFoundError(\"No module named 'imghdr'\")\n"
+        "sys.meta_path.insert(0, Blocker())\n"
+        "sys.modules.pop('imghdr', None)\n"
+        "from myloai.core.plugin_signing import generate_signing_keypair, sign_source, verify_plugin_source\n"
+        "from pgpy import PGPKey\n"
+        "key = generate_signing_keypair('T <t@e.com>', key_size=2048)\n"
+        "signed = sign_source(\"class Plugin:\\n    manifest = {'id': 'x'}\\n\", key)\n"
+        "r = verify_plugin_source(signed, [PGPKey.from_blob(str(key.pubkey))[0]])\n"
+        "assert r.status == 'valid', r\n"
+        "print('OK')\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True, timeout=120
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "OK" in proc.stdout
+
+
 def test_bundled_keys_dir_resolves_in_source_checkout():
     keys_dir = bundled_keys_dir()
     assert keys_dir.is_dir()
