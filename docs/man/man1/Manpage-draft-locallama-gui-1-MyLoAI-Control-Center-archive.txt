@@ -1,0 +1,61 @@
+.\" locallama-gui(1) manual page draft for the locallama-gui archive repo
+.\" (GR00T-User-706). Intended install path: man/man1/locallama-gui.1.
+.\" Entry points per repo pyproject: console command `myloai`; the
+.\" namespace locallama-gui / locallama_gui is kept for compatibility.
+.TH LOCALLAMA-GUI 1 "2026-12-06" "locallama-gui" "User Commands"
+.SH NAME
+locallama-gui \- MyLoAI Control Center (legacy alias)
+.SH SYNOPSIS
+.B locallama-gui
+.br
+.B myloai
+.SH DESCRIPTION
+.B locallama-gui
+launches MyLoAI Control Center, a PySide6 desktop control center for
+managing local Ollama instances and remote OpenAI-compatible or
+llama.cpp backends. This repository is the historical archive of the
+application now developed in the myloai repository; the import namespace
+.B locallama_gui
+and the command name remain supported for compatibility.
+.PP
+Feature set: multi-tab chat with streaming and persistent sessions
+(MD/JSON/TXT export), Ollama model operations (pull, push, clone,
+delete, inspect), a Modelfile editor, a system-prompt library,
+generation profiles, a visual agent builder, a Python drop-in plugin SDK
+(docs/PLUGIN_SDK.md), and role-separated diagnostics (Logs, Console,
+Operations).
+.PP
+Data directories intentionally remain the platform
+.B locallama-gui
+/
+.B LocalLama
+directories for backward compatibility.
+.SH BACKENDS
+.TP
+.B Ollama
+Default backend, localhost:11434.
+.TP
+.B OpenAI-compatible /v1
+Any compatible provider.
+.TP
+.B llama.cpp server
+Self-hosted remote inference.
+.SH SECURITY
+API keys are stored via the OS keyring, never in config.json. Plugins
+run with app-user privileges; trust review is required before enabling
+third-party plugins.
+.SH OPTIONS
+No command-line options; all configuration happens in the GUI.
+.SH ENVIRONMENT
+Requires Python 3.11-3.13 and PySide6. Packaged for Windows (.exe),
+macOS (.dmg, arm64 and x86_64), and Linux (AppImage, .deb, Arch
+PKGBUILD).
+.SH EXIT STATUS
+.TP
+.B 0
+Clean exit.
+.TP
+.B non-zero
+Qt startup failure.
+.SH SEE ALSO
+.BR myloai (1)

@@ -1,0 +1,51 @@
+.\" myloai(1) manual page draft for the myloai repo (GR00T-User-706).
+.\" Intended install path: man/man1/myloai.1 in the myloai repo.
+.\" Entry points: pyproject [project.scripts] myloai = "myloai.app:main"
+.\" and `python -m myloai` (src/myloai/__main__.py).
+.TH MYLOAI 1 "2026-12-06" "myloai" "User Commands"
+.SH NAME
+myloai \- MyLoAI Control Center, a PySide6 desktop control center for
+local and remote LLM services
+.SH SYNOPSIS
+.B myloai
+.SH DESCRIPTION
+MyLoAI Control Center is a native desktop application for working with
+local and remote large language model services. It unifies chat with
+streaming and persistent sessions, model operations, provider
+configuration, saved conversations, system prompts, agent profiles,
+plugins, and role-separated diagnostics in one Qt application.
+.SH BACKENDS
+.TP
+.B Ollama
+Local instance, default endpoint localhost:11434.
+.TP
+.B OpenAI-compatible APIs
+Any /v1-compatible provider.
+.TP
+.B llama.cpp server
+Remote self-hosted inference.
+.PP
+API keys are stored in the OS keyring, never in the config file.
+.SH PLUGINS
+Plugins are Python drop-ins described by docs/PLUGIN_SDK.md and run with
+app-user privileges; review any third-party plugin before enabling it.
+.SH OPTIONS
+The application takes no command-line options; configuration is
+performed in the GUI. Run it with no arguments.
+.SH ENVIRONMENT
+Standard desktop environment; requires Python 3.11+ and PySide6.
+.SH FILES
+Platform application directories resolved via platformdirs.
+.SH EXIT STATUS
+.TP
+.B 0
+Clean exit.
+.TP
+.B non-zero
+Qt event loop failed to start or an unrecoverable startup error
+occurred.
+.SH SEE ALSO
+Documentation set under
+.I docs/
+in the repository: ARCHITECTURE.md, BUILDING.md, CONFIG_SCHEMA.md,
+FEATURE_MATRIX.md, LAUNCHING.md, PLUGIN_SDK.md.
